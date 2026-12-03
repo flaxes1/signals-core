@@ -1,51 +1,33 @@
-using SignalProcessing.Core;
+using System;
 using System.Collections.Generic;
-
+using System.IO;
+using System.Globalization;
 namespace SignalProcessing.Core
 {
-    /// <summary>Потоковое скользящее среднее с сохранением состояния.</summary>
-    public class OnlineFilter
-    {
-        private int windowSize;
-        // Буфер хранит предыдущие отсчёты между вызовами Filter
-        private Queue<float> buffer;
-
-        /// <summary>Потоковое скользящее среднее с сохранением состояния.</summary>
-        /// <param name="windowSize">Размер окна, отсчёты.</param>
-        public OnlineFilter(int windowSize)
-        {
-            if (windowSize <= 0) throw new System.ArgumentOutOfRangeException(nameof(windowSize));
-            this.windowSize = windowSize;
-            buffer = new Queue<float>();
-        }
-
-        /// <summary>Начинает новый независимый сигнал.</summary>
-        public void Reset() { buffer.Clear(); }
-
-        // Принимает фрагмент сигнала, возвращает отфильтрованный фрагмент
-        // y[i] = (data[i - windowSize + 1] + ... + data[i]) / windowSize
-        // где i — номер отсчёта от начала всего сигнала
-        /// <summary>Возвращает отфильтрованные отсчёты.</summary>
-        /// <param name="data">Входные отсчёты.</param>
-        public float[] Filter(float[] data)
-        {
-            if (data == null) throw new System.ArgumentNullException(nameof(data));
-            float[] result = new float[data.Length];
-            if (buffer.Count == 0 && data.Length > 0)
-                for (int j = 0; j < windowSize - 1; j++) buffer.Enqueue(data[0]);
-            for (int i = 0; i < data.Length; i++)
-            {
-                buffer.Enqueue(data[i]);
-                // В буфере держим не больше windowSize элементов
-                if (buffer.Count > windowSize)
-                    buffer.Dequeue();
-
-                float sum = 0;
-                foreach (float v in buffer)
-                    sum += v;
-                result[i] = sum / windowSize;
-            }
-            return result;
-        }
-    }
+/// <summary>Потоковое среднее: кольцевой буфер и скользящая сумма double.</summary>
+public class OnlineFilter
+{
+ private readonly CircularBuffer<float> buffer;
+ private double sum;
+ /// <summary>Создаёт фильтр; чётное окно допустимо.</summary>
+ /// <param name="windowSize">Положительная длина окна, отсчёты.</param>
+ /// <exception cref="ArgumentOutOfRangeException">Размер не положителен.</exception>
+ public OnlineFilter(int windowSize){if(windowSize<=0)throw new ArgumentOutOfRangeException(nameof(windowSize));buffer=new CircularBuffer<float>(windowSize);}
+ /// <summary>Продолжает фильтрацию; до начала сигнала повторяется первый отсчёт.</summary>
+ /// <param name="data">Следующий фрагмент сигнала.</param>
+ /// <exception cref="ArgumentNullException">Нет массива.</exception>
+ public float[] Filter(float[] data)
+ {
+  if(data==null)throw new ArgumentNullException(nameof(data));var result=new float[data.Length];
+  for(int i=0;i<data.Length;i++)
+  {
+   if(buffer.Count==0){for(int j=0;j<buffer.Capacity-1;j++)buffer.Add(data[i]);sum=(double)(buffer.Capacity-1)*data[i];}
+   if(buffer.IsFull)sum-=buffer[0];
+   buffer.Add(data[i]);sum+=data[i];result[i]=(float)(sum/buffer.Capacity);
+  }
+  return result;
+ }
+ /// <summary>Сбрасывает окно и сумму перед новым независимым сигналом.</summary>
+ public void Reset(){buffer.Clear();sum=0;}
+}
 }
