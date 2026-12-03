@@ -1,38 +1,28 @@
 using System;
 using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
-
+using System.IO;
+using System.Globalization;
 namespace SignalProcessing.Core
 {
-    /// <summary>Одноканальный сигнал с частотой дискретизации в герцах.</summary>
-    public class SingleChannelSignal
+/// <summary>Одноканальный сигнал.</summary>
+public class SingleChannelSignal
+{
+    /// <summary>Создаёт сигнал; массив передаётся по ссылке.</summary>
+    /// <param name="data">Отсчёты, единицы амплитуды.</param>
+    /// <param name="frequency">Частота дискретизации, Гц.</param>
+    /// <exception cref="ArgumentNullException">Массив отсутствует.</exception>
+    /// <exception cref="ArgumentOutOfRangeException">Частота не положительна или не конечна.</exception>
+    public SingleChannelSignal(float[] data, float frequency)
     {
-        /// <summary>Одноканальный сигнал с частотой дискретизации в герцах.</summary>
-        /// <param name="freq">Частота дискретизации, Гц.</param>
-        /// <param name="value">Значения отсчётов.</param>
-        public SingleChannelSignal(float freq, float[] value)
-        {
-            Freq = freq;
-            Value = value;
-        }
-        /// <summary>Частота дискретизации, Гц.</summary>
-        public float Freq { get; }
-        /// <summary>Значения отсчётов, единицы амплитуды.</summary>
-        public float[] Value { get; }
-        /// <summary>Моменты отсчётов, секунды.</summary>
-        public float[] TimeTick
-        {
-            get
-            {
-                float[] timeTick = new float[Value.Length];
-                for (int i = 0; i < Value.Length; i++)
-                {
-                    timeTick[i] = i / Freq;
-                }
-                return timeTick;
-            }
-        }
+        if (data == null) throw new ArgumentNullException(nameof(data));
+        if (!(frequency > 0) || float.IsInfinity(frequency)) throw new ArgumentOutOfRangeException(nameof(frequency));
+        Data = data; Frequency = frequency;
     }
+    /// <summary>Значения отсчётов.</summary>
+    public float[] Data { get; }
+    /// <summary>Частота дискретизации, Гц.</summary>
+    public float Frequency { get; }
+    /// <summary>Время каждого отсчёта, с.</summary>
+    public float[] TimeTick { get { var t = new float[Data.Length]; for (int i=0;i<t.Length;i++) t[i]=i/Frequency; return t; } }
+}
 }
