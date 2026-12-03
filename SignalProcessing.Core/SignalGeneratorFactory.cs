@@ -1,0 +1,24 @@
+using System;
+using System.Collections.Generic;
+using System.IO;
+using System.Globalization;
+namespace SignalProcessing.Core
+{
+/// <summary>Простая фабрика стратегий генерации.</summary>
+public static class SignalGeneratorFactory
+{
+ /// <summary>Выбирает генератор по фактическому типу параметров.</summary><param name="parameters">Индивидуальные параметры сигнала.</param>
+ /// <exception cref="ArgumentNullException">Параметры отсутствуют.</exception>
+ /// <exception cref="NotSupportedException">Тип параметров неизвестен.</exception>
+ /// <exception cref="ArgumentOutOfRangeException">Значения параметров недопустимы.</exception>
+ public static ISignalGenerator Create(GeneratorParameters parameters)
+ {
+  if(parameters==null)throw new ArgumentNullException(nameof(parameters));
+  switch(parameters)
+  {
+   case SineParameters p: return new SineGenerator(p.Period,p.Phase,p.Amplitude);
+   default:throw new NotSupportedException("Неподдерживаемый тип: "+parameters.GetType().Name);
+  }
+ }
+}
+}
