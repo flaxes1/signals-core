@@ -31,6 +31,8 @@ namespace SignalProcessing.Core
         {
             if (data == null) throw new System.ArgumentNullException(nameof(data));
             float[] result = new float[data.Length];
+            if (buffer.Count == 0 && data.Length > 0)
+                for (int j = 0; j < windowSize - 1; j++) buffer.Enqueue(data[0]);
             for (int i = 0; i < data.Length; i++)
             {
                 buffer.Enqueue(data[i]);
