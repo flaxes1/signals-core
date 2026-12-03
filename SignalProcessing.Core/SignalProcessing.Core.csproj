@@ -1,0 +1,9 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net48</TargetFramework>
+    <GenerateDocumentationFile>true</GenerateDocumentationFile>
+    <LangVersion>7.3</LangVersion>
+    <RootNamespace>SignalProcessing.Core</RootNamespace>
+    <AssemblyName>SignalProcessing.Core</AssemblyName>
+  </PropertyGroup>
+</Project>
