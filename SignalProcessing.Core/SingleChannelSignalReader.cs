@@ -1,31 +1,28 @@
-using SignalProcessing.Core;
+using System;
 using System.Collections.Generic;
 using System.IO;
-
+using System.Globalization;
 namespace SignalProcessing.Core
 {
-    /// <summary>Чтение текстового файла сигнала.</summary>
-    public static class SingleChannelSignalReader
-    {
-        /// <summary>Читает частоту и отсчёты из файла.</summary>
-        /// <param name="filePath">Путь к файлу.</param>
-        static public SingleChannelSignal Read(string filePath)
-        {
-            using (StreamReader reader = new StreamReader(filePath))
-            {
-                float freq = float.Parse(reader.ReadLine());
-                List<float> Signal = new List<float>();
-                while (true)
-                {
-                    string line = reader.ReadLine();
-                    if (line == null)
-                        break;
-                    Signal.Add(float.Parse(line));
-                }
-                float[] arrSignal = Signal.ToArray();
-                SingleChannelSignal data = new SingleChannelSignal(arrSignal, freq);
-                return data;
-            }
-        }
-    }
+/// <summary>Чтение текстового сигнала в независимом от культуры формате.</summary>
+public static class SingleChannelSignalReader
+{
+ /// <summary>Первая строка — частота, остальные — отсчёты.</summary>
+ /// <param name="filePath">Путь к текстовому файлу.</param>
+ /// <exception cref="InvalidDataException">Неверная частота или строка; сообщение содержит номер строки.</exception>
+ /// <exception cref="IOException">Ошибка чтения файла.</exception>
+ /// <exception cref="ArgumentException">Некорректный путь.</exception>
+ /// <exception cref="UnauthorizedAccessException">Нет доступа к файлу.</exception>
+ public static SingleChannelSignal Read(string filePath)
+ {
+  using(var reader=new StreamReader(filePath))
+  {
+   float f;string line=reader.ReadLine();
+   if(!float.TryParse(line,NumberStyles.Float,CultureInfo.InvariantCulture,out f)||!(f>0)||float.IsInfinity(f))throw new InvalidDataException("Строка 1: ожидается положительная конечная частота, Гц.");
+   var values=new List<float>();int n=1;
+   while((line=reader.ReadLine())!=null){n++;float v;if(!float.TryParse(line,NumberStyles.Float,CultureInfo.InvariantCulture,out v)||float.IsNaN(v)||float.IsInfinity(v))throw new InvalidDataException($"Строка {n}: ожидается конечное число.");values.Add(v);}
+   return new SingleChannelSignal(values.ToArray(),f);
+  }
+ }
+}
 }
