@@ -17,6 +17,7 @@ public static class SignalGeneratorFactory
   switch(parameters)
   {
    case SineParameters p: return new SineGenerator(p.Period,p.Phase,p.Amplitude);
+   case LineParameters p: return new LineGenerator(p.K,p.B);
    default:throw new NotSupportedException("Неподдерживаемый тип: "+parameters.GetType().Name);
   }
  }
