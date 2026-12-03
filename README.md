@@ -37,3 +37,9 @@ https://github.com/flaxes1/signals-generator-app
 
 Из Developer PowerShell: `dotnet test SignalProcessing.Core.sln -m:1`.
 Основные проекты и тесты рассчитаны на .NET Framework 4.8 (Windows). Проверки охватывают обязательные пункты 1–40, включая домашнее задание. Дополнительный медианный фильтр (пункт Д.4) не включён.
+
+## Генерация (3.3)
+
+Создайте SineParameters, LineParameters, NoiseParameters, SquareParameters, TriangleParameters или ExponentialParameters, передайте объект в SignalGeneratorFactory.Create, затем вызовите Generate с SamplingParameters. Частота задаётся в Гц, длительность и фазовый сдвиг — в секундах. Неположительные периоды/постоянные времени, отрицательный размах и неконечные параметры отвергаются ArgumentOutOfRangeException. Null дискретизации/DTO — ArgumentNullException, неизвестный тип DTO — NotSupportedException.
+
+SamplingParameters округляет frequency × duration до ближайшего целого; очень короткий сигнал может содержать ноль отсчётов. TimeAt проверяет индекс. Подробности и ручная проверка: REPORT-3.3.md.
