@@ -4,8 +4,11 @@ using System.IO;
 
 namespace SignalProcessing.Core
 {
+    /// <summary>Чтение текстового файла сигнала.</summary>
     public class SingleChannelSignalReader
     {
+        /// <summary>Читает частоту и отсчёты из файла.</summary>
+        /// <param name="filePath">Путь к файлу.</param>
         static public SingleChannelSignal SignalReader(string filePath)
         {
             using (StreamReader reader = new StreamReader(filePath))

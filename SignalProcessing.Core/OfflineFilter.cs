@@ -3,8 +3,12 @@ using System;
 
 namespace SignalProcessing.Core
 {
+    /// <summary>Симметричное скользящее среднее с повторением крайних отсчётов.</summary>
     public static class OfflineFilter
     {
+        /// <summary>Возвращает отфильтрованные отсчёты.</summary>
+        /// <param name="data">Входные отсчёты.</param>
+        /// <param name="windowSize">Размер окна, отсчёты.</param>
         public static float[] Filter(float[] data, int windowSize)
         {
             int M = (windowSize - 1) / 2;
