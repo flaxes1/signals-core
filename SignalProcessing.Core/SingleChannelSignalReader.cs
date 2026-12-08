@@ -4,9 +4,9 @@ using System.IO;
 
 namespace SignalProcessing.Core
 {
-    public class SingleChannelSignalReader
+    public static class SingleChannelSignalReader
     {
-        static public SingleChannelSignal SignalReader(string filePath)
+        static public SingleChannelSignal Read(string filePath)
         {
             using (StreamReader reader = new StreamReader(filePath))
             {
@@ -20,7 +20,7 @@ namespace SignalProcessing.Core
                     Signal.Add(float.Parse(line));
                 }
                 float[] arrSignal = Signal.ToArray();
-                SingleChannelSignal data = new SingleChannelSignal(freq, arrSignal);
+                SingleChannelSignal data = new SingleChannelSignal(arrSignal, freq);
                 return data;
             }
         }
