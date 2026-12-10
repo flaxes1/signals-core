@@ -11,15 +11,19 @@ namespace SignalProcessing.Core
 
         public OnlineFilter(int windowSize)
         {
+            if (windowSize <= 0) throw new System.ArgumentOutOfRangeException(nameof(windowSize));
             this.windowSize = windowSize;
             buffer = new Queue<float>();
         }
+
+        public void Reset() { buffer.Clear(); }
 
         // Принимает фрагмент сигнала, возвращает отфильтрованный фрагмент
         // y[i] = (data[i - windowSize + 1] + ... + data[i]) / windowSize
         // где i — номер отсчёта от начала всего сигнала
         public float[] Filter(float[] data)
         {
+            if (data == null) throw new System.ArgumentNullException(nameof(data));
             float[] result = new float[data.Length];
             for (int i = 0; i < data.Length; i++)
             {
