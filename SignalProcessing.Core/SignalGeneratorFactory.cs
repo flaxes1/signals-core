@@ -1,0 +1,19 @@
+using System;
+using System.Collections.Generic;
+using System.IO;
+using System.Globalization;
+namespace SignalProcessing.Core
+{
+public static class SignalGeneratorFactory
+{
+ public static ISignalGenerator Create(GeneratorParameters parameters)
+ {
+  if(parameters==null)throw new ArgumentNullException(nameof(parameters));
+  switch(parameters)
+  {
+   case SineParameters p: return new SineGenerator(p.Period,p.Phase,p.Amplitude);
+   default:throw new NotSupportedException("Неподдерживаемый тип: "+parameters.GetType().Name);
+  }
+ }
+}
+}
