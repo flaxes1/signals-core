@@ -16,6 +16,7 @@ public static class SignalGeneratorFactory
    case NoiseParameters p: return new NoiseGenerator(p.Range,null);
    case SquareParameters p: return new SquareGenerator(p.Period,p.Phase,p.Amplitude,p.DutyCycle);
    case TriangleParameters p: return new TriangleGenerator(p.Period,p.Phase,p.Amplitude);
+   case ExponentialParameters p: return new ExponentialGenerator(p.InitialValue,p.TimeConstant);
    default:throw new NotSupportedException("Неподдерживаемый тип: "+parameters.GetType().Name);
   }
  }
