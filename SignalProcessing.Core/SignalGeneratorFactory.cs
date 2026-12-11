@@ -13,6 +13,7 @@ public static class SignalGeneratorFactory
   {
    case SineParameters p: return new SineGenerator(p.Period,p.Phase,p.Amplitude);
    case LineParameters p: return new LineGenerator(p.K,p.B);
+   case NoiseParameters p: return new NoiseGenerator(p.Range,null);
    default:throw new NotSupportedException("Неподдерживаемый тип: "+parameters.GetType().Name);
   }
  }
